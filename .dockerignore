@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-server
+.git
+.env
+.env.*
+coverage
+*.log
+.DS_Store
+bun.lock
