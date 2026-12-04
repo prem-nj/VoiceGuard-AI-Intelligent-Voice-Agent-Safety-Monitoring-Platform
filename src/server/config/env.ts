@@ -23,7 +23,7 @@ export const env = {
     : ephemeralJwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '12h',
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || '',
-  geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash',
+  geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen',
   analyzerMode: (process.env.ANALYZER_MODE?.trim() || 'auto') as 'auto' | 'gemini' | 'rule-based' | 'tiered',
   geminiTimeoutMs: parsePositiveInt(process.env.GEMINI_TIMEOUT_MS, 15000),
   geminiMaxRetries: parsePositiveInt(process.env.GEMINI_MAX_RETRIES, 3),

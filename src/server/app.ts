@@ -4,7 +4,13 @@ import helmet from 'helmet';
 import { getDatabaseStatus } from './config/db.ts';
 import { env } from './config/env.ts';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.ts';
+import { apiRateLimiter } from './middleware/rateLimiter.ts';
 import { requestIdMiddleware } from './middleware/requestId.ts';
+import alertRoutes from './routes/alertRoutes.ts';
+import analysisRoutes from './routes/analysisRoutes.ts';
+import authRoutes from './routes/authRoutes.ts';
+import conversationRoutes from './routes/conversationRoutes.ts';
+import policyRoutes from './routes/policyRoutes.ts';
 
 export function createApp(): express.Express {
   const app = express();
@@ -71,6 +77,13 @@ export function createApp(): express.Express {
 
   app.get('/health', healthHandler);
   app.get('/api/health', healthHandler);
+
+  app.use('/api', apiRateLimiter);
+  app.use('/api/auth', authRoutes);
+  app.use('/api/policies', policyRoutes);
+  app.use('/api/conversations', conversationRoutes);
+  app.use('/api/analyses', analysisRoutes);
+  app.use('/api/alerts', alertRoutes);
 
   // API 404 handler (frontend routes are handled after Vite/static middleware in server/index.ts)
   app.use('/api', notFoundHandler);

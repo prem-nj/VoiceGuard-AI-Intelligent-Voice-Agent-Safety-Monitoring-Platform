@@ -34,10 +34,12 @@ services:
       USE_IN_MEMORY_DB: "false"
       ANALYZER_MODE: "${ANALYZER_MODE:-auto}"
       GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
-      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.5-flash}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-4-hydrogen}"
       JWT_SECRET: "${JWT_SECRET:-}"
       SEED_ADMIN_EMAIL: "${SEED_ADMIN_EMAIL:-admin@voiceguard.local}"
-      SEED_ADMIN_PASSWORD: "${SEED_ADMIN_PASSWORD:-}"
+      SEED_ADMIN_PASSWORD: "${SEED_ADMIN_PASSWORD:-VoiceGuardAdmin!2026}"
+      SEED_ANALYST_EMAIL: "${SEED_ANALYST_EMAIL:-analyst@voiceguard.local}"
+      SEED_ANALYST_PASSWORD: "${SEED_ANALYST_PASSWORD:-VoiceGuardAnalyst!2026}"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 15s

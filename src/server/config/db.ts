@@ -12,16 +12,16 @@ export async function connectDatabase(overrideUri?: string): Promise<void> {
 
   let uri = overrideUri || env.mongodbUri;
 
-  if (!uri && (env.useInMemoryDb || env.nodeEnv !== 'production')) {
+  if (!overrideUri && env.useInMemoryDb) {
     const { MongoMemoryServer } = await import('mongodb-memory-server');
     memoryServer = await MongoMemoryServer.create({
       instance: { dbName: 'voiceguard' },
     });
     uri = memoryServer.getUri();
     dbMode = 'memory-server';
-    logger.info('Started embedded MongoMemoryServer for local runtime', { dbName: 'voiceguard' });
+    logger.info('Started embedded MongoMemoryServer (USE_IN_MEMORY_DB=true)', { dbName: 'voiceguard' });
   } else if (!uri) {
-    throw new Error('MONGODB_URI is required in production mode');
+    throw new Error('MONGODB_URI is required when USE_IN_MEMORY_DB=false');
   } else {
     dbMode = 'mongodb';
   }

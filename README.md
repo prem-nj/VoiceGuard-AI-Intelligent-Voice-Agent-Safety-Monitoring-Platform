@@ -14,14 +14,22 @@ AI Voice Agent Safety & Invariant Verification Platform built for continuous pol
 ```bash
 docker compose up --build
 ```
-App runs on `http://localhost:3000` with pinned `mongo:7.0.16` and auto-seeded default policies and sample conversations.
+App runs on `http://localhost:3000` with pinned `mongo:7.0.16` and auto-seeded default policies, sample conversations, and demo accounts.
+
+#### Demo Credentials (Demo-Only for Local Docker Compose)
+> **Warning**: These credentials are **demo-only** defaults configured in `docker-compose.yml` for local evaluation. Always override `SEED_ADMIN_PASSWORD`, `SEED_ANALYST_PASSWORD`, and `JWT_SECRET` via environment variables before deploying anywhere shared or public.
+
+| Role | Email | Demo Password |
+|---|---|---|
+| `admin` | `admin@voiceguard.local` | `VoiceGuardAdmin!2026` |
+| `analyst` | `analyst@voiceguard.local` | `VoiceGuardAnalyst!2026` |
 
 ### Local Development
 ```bash
 npm install
 npm run dev
 ```
-If `MONGODB_URI` is unset in development, the server automatically starts an embedded `mongodb-memory-server` instance.
+Set `MONGODB_URI` in `.env` (keep `USE_IN_MEMORY_DB=false` when connecting to MongoDB, or set `USE_IN_MEMORY_DB=true` only if running without a MongoDB instance).
 
 ### Useful Commands
 - `make run` — `docker compose up --build`

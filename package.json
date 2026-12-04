@@ -12,6 +12,7 @@
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "bench": "tsx src/server/scripts/bench.ts",
     "eval": "tsx src/server/scripts/evaluate.ts",
+    "demo:analyze": "tsx src/server/scripts/demoAnalyze.ts",
     "clean": "rm -rf dist dist-server server.js",
     "lint": "tsc --noEmit"
   },

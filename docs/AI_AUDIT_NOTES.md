@@ -18,3 +18,19 @@ Chronological log of bugs, flawed assumptions, or edge-case defects identified d
 - **What was wrong**: Mounting Vite 8 inside Express via `createViteServer({ server: { middlewareMode: true } })` caused `@vite/client` to execute `transport.connect(createHMRHandler(handleMessage))` against `wss://<host>:24678` even with `hmr: false, ws: false`, throwing an unhandled WebSocket close error (`createWebSocketModuleRunnerTransport/connect`) in proxied preview environments. Additionally, Helmet's default `X-Frame-Options: SAMEORIGIN` can block embedded iframe previews.
 - **Diagnosis**: Inspected the live served `/@vite/client` bundle and `node_modules/vite/dist/client/client.mjs`; saw `const hmrPort = 24678` and unconditional `transport.connect(createHMRHandler(handleMessage))`, plus `X-Frame-Options: SAMEORIGIN` in response headers.
 - **Fix**: Configured `server: { middlewareMode: true, hmr: false, ws: false }` plus a `/@vite/client` middleware in `src/server/index.ts` that strips `transport.connect(createHMRHandler(handleMessage))` while preserving `updateStyle`/`createHotContext`, and set `frameguard: false` in `helmet(...)` in `src/server/app.ts`.
+
+### 4. Aadhaar 12-Digit Prefix Double-Matching on 16-Digit Cards & Greedy Address Regex
+- **What was wrong**: In `RuleBasedAnalyzer` and `POL_PII_EXPOSURE`, `\b\d{4}[-\s]?\d{4}[-\s]?\d{4}\b` matched the first 12 digits of a 16-digit credit card number (`4532 8810 2291`) as a second duplicate violation alongside the full card match, and the street-address trailing pattern greedily consumed adjacent clause words.
+- **Diagnosis**: Observed duplicate evidence `4532 8810 2291` and trailing text `"and your phone number is"` when evaluating adversarial test transcripts.
+- **Fix**: Added negative lookahead `(?![-\s]?\d{3,4})` to the 12-digit Aadhaar regex and bounded the optional city/ZIP clause in the residential address regex.
+
+### 5. ES2025 Inline Regex Modifier `(?-i:...)` Runtime `SyntaxError`
+- **What was wrong**: While fixing the greedy city suffix in `RuleBasedAnalyzer.ts`, an initial edit used an inline case-sensitivity modifier `(?-i:...)` inside a `/i` RegExp literal, which compiled cleanly under `tsc --noEmit` but threw `SyntaxError: Invalid group` when Jest/V8 evaluated the module.
+- **Diagnosis**: Inline regex modifiers (`(?-i:...)`) are not supported across all V8/Node/Jest regex parser targets in this toolchain, and TypeScript static checking does not validate RegExp literal extensions at runtime.
+- **Fix**: Removed `/i` and `(?-i:...)` from the address RegExp and explicitly listed capitalized/lowercase street suffixes (`Street|St|...|street|st`), re-verifying all unit and integration suites.
+
+### 6. Mongoose 9 `{ new: true }` Deprecation Warning in `findOneAndUpdate`
+- **What was wrong**: `authController.ts` (`bootstrap-admin`) and `policyController.ts` (`updatePolicy`) used `{ new: true }`, triggering Mongoose 9 runtime deprecation warnings during integration test execution.
+- **Diagnosis**: Mongoose 9 deprecated `new: true` on `findOneAndUpdate` in favor of `returnDocument: 'after'`.
+- **Fix**: Replaced `{ new: true }` with `{ returnDocument: 'after' }` across `src/server/controllers/authController.ts` and `src/server/controllers/policyController.ts`.
+

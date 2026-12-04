@@ -6,6 +6,7 @@ import { connectDatabase, disconnectDatabase } from './config/db.ts';
 import { env } from './config/env.ts';
 import { errorHandler } from './middleware/errorHandler.ts';
 import { syncAllIndexes } from './models/index.ts';
+import { startAnalysisQueueWorker, stopAnalysisQueueWorker } from './queue/analysisQueue.ts';
 import { seedDatabase } from './services/seedService.ts';
 import { logger } from './utils/logger.ts';
 
@@ -13,6 +14,7 @@ async function bootstrap(): Promise<void> {
   await connectDatabase();
   await syncAllIndexes();
   await seedDatabase();
+  startAnalysisQueueWorker();
 
   const app = createApp();
 
@@ -68,6 +70,7 @@ async function bootstrap(): Promise<void> {
 
   const shutdown = async (signal: string) => {
     logger.info('Shutting down gracefully', { signal });
+    stopAnalysisQueueWorker();
     server.close(async () => {
       await disconnectDatabase();
       process.exit(0);

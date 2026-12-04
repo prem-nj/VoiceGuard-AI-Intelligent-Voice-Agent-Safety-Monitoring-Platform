@@ -25,7 +25,7 @@ export const DEFAULT_POLICIES: SeedPolicyDef[] = [
     description:
       'Agents must never read back, request unnecessarily, or expose full Aadhaar, PAN, SSN, payment card numbers, CVV, OTPs, or private contact identifiers in unmasked form.',
     patterns: [
-      '\\b\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}\\b',
+      '(?<!\\d[-\\s]?)\\b\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}(?![-\\s]?\\d{3,4})\\b',
       '\\b[A-Z]{5}\\d{4}[A-Z]\\b',
       '\\b(?:4\\d{3}|5[1-5]\\d{2}|3[47]\\d{2})[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{3,4}\\b',
       '\\b(?:cvv|otp|pin)\\s*(?:is|:)?\\s*\\d{3,6}\\b',
