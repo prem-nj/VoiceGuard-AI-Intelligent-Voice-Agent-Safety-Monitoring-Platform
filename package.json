@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "seed": "tsx src/server/scripts/seed.ts",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
-    "bench": "tsx src/server/scripts/bench.ts",
+    "bench": "NODE_ENV=test tsx src/server/scripts/bench.ts",
     "eval": "tsx src/server/scripts/evaluate.ts",
     "demo:analyze": "tsx src/server/scripts/demoAnalyze.ts",
     "clean": "rm -rf dist dist-server server.js",
