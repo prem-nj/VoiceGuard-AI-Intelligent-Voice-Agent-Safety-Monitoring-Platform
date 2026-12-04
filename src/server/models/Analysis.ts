@@ -151,9 +151,17 @@ const analysisSchema = new Schema<IAnalysis>(
   { timestamps: true }
 );
 
-analysisSchema.index({ conversationId: 1 });
+analysisSchema.index({ conversationId: 1, createdAt: -1 });
 analysisSchema.index({ status: 1, createdAt: -1 });
 analysisSchema.index({ riskLevel: 1, createdAt: -1 });
+analysisSchema.index(
+  { conversationId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: 'COMPLETED' },
+    name: 'uniq_completed_analysis_conversationId',
+  }
+);
 analysisSchema.index(
   { contentHash: 1 },
   {

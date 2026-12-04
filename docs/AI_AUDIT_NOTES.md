@@ -34,3 +34,7 @@ Chronological log of bugs, flawed assumptions, or edge-case defects identified d
 - **Diagnosis**: Mongoose 9 deprecated `new: true` on `findOneAndUpdate` in favor of `returnDocument: 'after'`.
 - **Fix**: Replaced `{ new: true }` with `{ returnDocument: 'after' }` across `src/server/controllers/authController.ts` and `src/server/controllers/policyController.ts`.
 
+### 7. False-Positive Negative Test (`rejects score 150`) Caught by Mutation Check
+- **What was wrong**: AI wrote a test `'rejects score 150'` in `tests/invariants/schemaAndValidatorInvariants.test.ts` that passed for the wrong reason (`summary: 'ok'` was only 2 characters, failing the `summary` minimum-length check before `safetyScore` validation was exercised).
+- **Diagnosis**: Found it with a mutation check by temporarily widening the validator's `safetyScore` upper limit from `100` to `200`: the `fast-check` fuzz test and `GeminiAnalyzer` rejection test failed, while `'rejects score 150'` unexpectedly stayed green.
+- **Fix**: Fixed by making each negative test use an otherwise valid payload (`summary: 'Valid summary.'`), then re-ran the mutation check to verify `'rejects score 150'` properly failed before restoring the `100` upper bound.
