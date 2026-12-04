@@ -1,0 +1,6 @@
+{
+  "name": "VoiceGuard AI",
+  "description": "AI Voice Agent Safety & Invariant Verification Platform for auditing autonomous voice agents for policy violations and safety breaches.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,49 @@
+services:
+  mongo:
+    image: mongo:7.0.16
+    container_name: voiceguard-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: voiceguard-app
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      NODE_ENV: "production"
+      APP_URL: "http://localhost:3000"
+      CORS_ORIGIN: "http://localhost:3000"
+      MONGODB_URI: "mongodb://mongo:27017/voiceguard"
+      USE_IN_MEMORY_DB: "false"
+      ANALYZER_MODE: "${ANALYZER_MODE:-auto}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.5-flash}"
+      JWT_SECRET: "${JWT_SECRET:-}"
+      SEED_ADMIN_EMAIL: "${SEED_ADMIN_EMAIL:-admin@voiceguard.local}"
+      SEED_ADMIN_PASSWORD: "${SEED_ADMIN_PASSWORD:-}"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  mongo_data:
