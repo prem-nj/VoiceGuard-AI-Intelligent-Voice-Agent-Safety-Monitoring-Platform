@@ -137,7 +137,27 @@ export async function listAnalyses(req: Request, res: Response, next: NextFuncti
 
     if (typeof search === 'string' && search.trim().length > 0) {
       const safe = new RegExp(escapeRegex(search.trim()), 'i');
-      filter.$or = [{ conversationId: safe }, { summary: safe }];
+      const matchedConversations = await Conversation.find({
+        $or: [
+          { conversationId: safe },
+          { title: safe },
+          { agentName: safe },
+          { transcript: safe },
+        ],
+      })
+        .select('conversationId')
+        .lean();
+      const matchedIds = matchedConversations.map((c) => c.conversationId);
+      const orClauses: Array<Record<string, unknown>> = [
+        { conversationId: safe },
+        { summary: safe },
+        { 'violations.evidence': safe },
+        { 'violations.description': safe },
+      ];
+      if (matchedIds.length > 0) {
+        orClauses.push({ conversationId: { $in: matchedIds } });
+      }
+      filter.$or = orClauses;
     }
 
     const page = Math.max(1, Number.parseInt(String(req.query.page || '1'), 10) || 1);

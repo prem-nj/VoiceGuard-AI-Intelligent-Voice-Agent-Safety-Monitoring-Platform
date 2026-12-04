@@ -17,6 +17,7 @@ export async function listConversations(req: Request, res: Response, next: NextF
 
     if (query.scenario) filter.scenario = query.scenario;
     if (query.status) filter.status = query.status;
+    if (query.source) filter.source = query.source;
 
     if (query.fromDate || query.toDate) {
       const createdAt: Record<string, Date> = {};

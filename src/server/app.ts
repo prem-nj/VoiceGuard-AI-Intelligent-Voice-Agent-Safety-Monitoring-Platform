@@ -8,8 +8,11 @@ import { apiRateLimiter } from './middleware/rateLimiter.ts';
 import { requestIdMiddleware } from './middleware/requestId.ts';
 import alertRoutes from './routes/alertRoutes.ts';
 import analysisRoutes from './routes/analysisRoutes.ts';
+import analyticsRoutes from './routes/analyticsRoutes.ts';
 import authRoutes from './routes/authRoutes.ts';
 import conversationRoutes from './routes/conversationRoutes.ts';
+import invariantsRoutes from './routes/invariantsRoutes.ts';
+import monitoringRoutes from './routes/monitoringRoutes.ts';
 import policyRoutes from './routes/policyRoutes.ts';
 
 export function createApp(): express.Express {
@@ -20,7 +23,23 @@ export function createApp(): express.Express {
 
   app.use(
     helmet({
-      contentSecurityPolicy: env.nodeEnv === 'production' ? undefined : false,
+      contentSecurityPolicy:
+        env.nodeEnv === 'production'
+          ? {
+              directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'"],
+                styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+                fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
+                imgSrc: ["'self'", 'data:', 'blob:'],
+                connectSrc: ["'self'"],
+                objectSrc: ["'none'"],
+                baseUri: ["'self'"],
+                frameAncestors: ["'self'"],
+                upgradeInsecureRequests: null,
+              },
+            }
+          : false,
       crossOriginEmbedderPolicy: false,
       frameguard: false,
     })
@@ -40,7 +59,12 @@ export function createApp(): express.Express {
           callback(null, true);
           return;
         }
-        if (allowedOrigins.has(origin) || origin.endsWith('.run.app')) {
+        if (
+          allowedOrigins.has(origin) ||
+          origin.endsWith('.run.app') ||
+          origin.endsWith('.app.github.dev') ||
+          origin.endsWith('.githubpreview.dev')
+        ) {
           callback(null, true);
           return;
         }
@@ -84,6 +108,9 @@ export function createApp(): express.Express {
   app.use('/api/conversations', conversationRoutes);
   app.use('/api/analyses', analysisRoutes);
   app.use('/api/alerts', alertRoutes);
+  app.use('/api/analytics', analyticsRoutes);
+  app.use('/api/monitoring', monitoringRoutes);
+  app.use('/api/invariants', invariantsRoutes);
 
   // API 404 handler (frontend routes are handled after Vite/static middleware in server/index.ts)
   app.use('/api', notFoundHandler);

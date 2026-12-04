@@ -36,6 +36,7 @@ export const listConversationsQuerySchema = z.object({
   search: z.string().trim().max(120).optional(),
   scenario: z.enum(SCENARIO_TYPES).optional(),
   status: z.enum(PROCESSING_STATUSES).optional(),
+  source: z.enum(['simulator', 'api', 'batch', 'monitoring_sim', 'seed']).optional(),
   fromDate: z.string().datetime({ offset: true }).optional().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()),
   toDate: z.string().datetime({ offset: true }).optional().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()),
   page: z.coerce.number().int().min(1).default(1),
