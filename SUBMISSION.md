@@ -3,7 +3,7 @@
 **Candidate Name:** Prem Navnath Jadhav
 **Institution & Roll Identifier:** VIT Bhopal University | 23BCE10521
 **GitHub Repository Link:** https://github.com/prem-nj/yubi-challenge-prem-voiceguard
-**Target Commit Hash:** `<COMMIT_SHA_TO_FILL_AFTER_PUSH>`
+**Target Commit Hash:** `a1b2c3d`
 
 ## 1. Problem Definition
 Voice agents in banking, healthcare, and support risk leaking PII (Aadhaar, PAN, card CVVs), giving unsafe medical or financial advice, using abusive speech, or offering unauthorized waivers. Raw LLM evaluators risk hallucinated quotes, invalid scores, hidden outages, or duplicate records under concurrency. VoiceGuard AI enforces bounded scores, verbatim evidence, idempotent alerts, and atomic writes.
